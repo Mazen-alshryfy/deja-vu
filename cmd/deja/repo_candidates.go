@@ -81,7 +81,10 @@ func runRepoCandidates(dir string, w io.Writer, args []string) error {
 			}
 			since = d
 		default:
-			return unknownFlag("repo candidates", args[i], repoCandidateFlags)
+			if strings.HasPrefix(args[i], "-") {
+				return unknownFlag("repo candidates", args[i], repoCandidateFlags)
+			}
+			return fmt.Errorf("repo candidates takes no positional arguments — got %q", args[i])
 		}
 	}
 	root, err := repoCheckout()
