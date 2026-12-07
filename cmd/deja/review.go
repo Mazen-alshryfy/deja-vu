@@ -69,6 +69,7 @@ var reviewFlags = []string{"--json", "--harness", "--project", "--limit"}
 
 func parseReview(args []string) (reviewOptions, error) {
 	o := reviewOptions{Limit: reviewDefaultLimit}
+	args = splitKnownValueFlags(args, "--harness", "--project", "--limit")
 	afterDashDash := false
 	for i := 0; i < len(args); i++ {
 		a := args[i]
@@ -85,10 +86,6 @@ func parseReview(args []string) (reviewOptions, error) {
 		if a == "--" {
 			afterDashDash = true
 			continue
-		}
-		if name, val, ok := strings.Cut(a, "="); ok && strings.HasPrefix(name, "-") {
-			args = append(args[:i+1], append([]string{val}, args[i+1:]...)...)
-			a = name
 		}
 		switch a {
 		case "--json":
