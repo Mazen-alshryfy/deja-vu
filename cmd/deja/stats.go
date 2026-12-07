@@ -142,7 +142,10 @@ func parseStatsArgs(args []string) (statsArgs, error) {
 				sinceRaw = v
 			}
 		default:
-			return statsArgs{}, unknownFlag("stats", args[i], statsFlags)
+			if strings.HasPrefix(args[i], "-") {
+				return statsArgs{}, unknownFlag("stats", args[i], statsFlags)
+			}
+			return statsArgs{}, fmt.Errorf("stats takes no positional arguments — got %q (use --harness, --project, or --since)", args[i])
 		}
 	}
 	return statsArgs{jsonOut: jsonOut, impact: impact, year: year, card: card, html: html, redaction: redaction, noIndex: noIndex,
