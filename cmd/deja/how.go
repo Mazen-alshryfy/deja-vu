@@ -94,6 +94,9 @@ func runHow(dir string, args []string, stdout io.Writer) error {
 			}
 		}
 	}
+	if project != "" && allProjects {
+		return errors.New("how: --project and --all-projects cannot be combined")
+	}
 	if len(terms) == 0 {
 		return usageError("how")
 	}
