@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"os/signal"
+	"strings"
 	"sync/atomic"
 	"syscall"
 	"time"
@@ -31,7 +32,10 @@ func runEmbedContext(ctx context.Context, dir string, args []string, errOut io.W
 		errOut = io.Discard
 	}
 	if len(args) != 0 {
-		return unknownFlag("embed", args[0], embedFlags)
+		if strings.HasPrefix(args[0], "-") {
+			return unknownFlag("embed", args[0], embedFlags)
+		}
+		return fmt.Errorf("embed takes no positional arguments — got %q", args[0])
 	}
 	if err := index.Ensure(dir, "", false, errOut); err != nil {
 		return err
