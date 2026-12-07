@@ -50,10 +50,14 @@ func (a *tuiApp) handleNews(ev tui.Event) {
 
 func (a *tuiApp) drawNews() {
 	p := a.p
+	if p.W < 6 || p.H < 4 {
+		return
+	}
 	w := min(84, p.W-4)
-	tw := w - 4 - 26
-	if p.W < 70 {
-		tw = w - 4
+	showCat := p.W >= 70 && p.H-2 >= 14
+	tw := w - 4
+	if showCat {
+		tw -= 26
 	}
 	lines := make([][]string, 0, len(a.news))
 	h := 7
@@ -63,18 +67,33 @@ func (a *tuiApp) drawNews() {
 		lines = append(lines, l)
 		h += len(l) + 1
 	}
-	x, y, iw := a.modalBox(w, max(h, 14))
+	reqH := h
+	if showCat {
+		reqH = max(reqH, 14)
+	}
+	x, y, iw := a.modalBox(w, reqH)
+	boxH := min(reqH, p.H-2)
+	bottom := y + boxH - 2
 	right := x + iw
 	tx := x
-	if p.W >= 70 {
+	if showCat {
 		a.drawCat(x, y+1, wagFrame(a.now))
 		tx = x + 26
 	}
-	cx := p.Put(tx, y+1, "New in deja "+a.newsVer, bold(cText), right)
-	p.Put(cx+2, y+1, "✦", fgs(cAcc), right)
+	if y+1 < bottom {
+		cx := p.Put(tx, y+1, "New in deja "+a.newsVer, bold(cText), right)
+		p.Put(cx+2, y+1, "✦", fgs(cAcc), right)
+	}
 	ly := y + 3
+	bodyBottom := bottom - 1
 	for _, l := range lines {
+		if ly >= bodyBottom {
+			break
+		}
 		for i, s := range l {
+			if ly >= bodyBottom {
+				break
+			}
 			if i == 0 {
 				p.Put(tx, ly, "•", fgs(cAcc), right)
 			}
@@ -83,5 +102,8 @@ func (a *tuiApp) drawNews() {
 		}
 		ly++
 	}
-	p.Put(tx, ly, "any key to go on", fgs(cMuted), right)
+	footerY := min(ly, bottom-1)
+	if footerY > y+1 && footerY < bottom {
+		p.PutClip(tx, footerY, "any key to go on", fgs(cMuted), right)
+	}
 }
