@@ -103,7 +103,7 @@ func (a *tuiApp) earlyReady() bool {
 }
 
 func (a *tuiApp) handleWelcome(ev tui.Event) {
-	if ev.Kind != tui.EvKey {
+	if ev.Kind != tui.EvKey || ev.Alt {
 		return
 	}
 	if ev.Key == tui.KeyEsc || (ev.Key == tui.KeyRune && ev.Rune == 'q') {
