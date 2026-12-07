@@ -87,7 +87,10 @@ func runFriction(dir string, args []string, stdout io.Writer) error {
 		// had been understood (#2253). --json is answered now rather than
 		// refused (#1932); anything else still refuses.
 		if args[i] != "--limit" {
-			return unknownFlag("friction", args[i], frictionFlags)
+			if strings.HasPrefix(args[i], "-") {
+				return unknownFlag("friction", args[i], frictionFlags)
+			}
+			return fmt.Errorf("friction: unexpected argument %q — pass --settle <id> or --unsettle <id>", args[i])
 		}
 		if i+1 >= len(args) || strings.TrimSpace(args[i+1]) == "" {
 			return errors.New("friction: --limit needs value")
