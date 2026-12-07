@@ -81,7 +81,10 @@ func runDoctor(w io.Writer, args []string, lookup doctorVersionLookup, dir strin
 		case "--all":
 			all = true
 		default:
-			return unknownFlag("doctor", arg, doctorFlags)
+			if strings.HasPrefix(arg, "-") {
+				return unknownFlag("doctor", arg, doctorFlags)
+			}
+			return fmt.Errorf("doctor takes no positional arguments — got %q", arg)
 		}
 	}
 	if offline {
