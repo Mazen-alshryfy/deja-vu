@@ -112,6 +112,9 @@ func parseFilesArgs(args []string) (filesOptions, error) {
 			}
 		}
 	}
+	if project != "" && allProjects {
+		return filesOptions{}, errors.New("files: --project and --all-projects cannot be combined")
+	}
 	return filesOptions{terms: terms, limit: limit, project: project, allProjects: allProjects, asJSON: asJSON}, nil
 }
 
