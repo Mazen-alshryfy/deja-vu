@@ -116,6 +116,7 @@ var originFlags = []string{"--json", "--harness", "--project", "--limit"}
 
 func parseOrigin(args []string) (originOptions, error) {
 	o := originOptions{Limit: originDefaultLimit}
+	args = splitKnownValueFlags(args, "--harness", "--project", "--limit")
 	afterDashDash := false
 	for i := 0; i < len(args); i++ {
 		a := args[i]
@@ -132,10 +133,6 @@ func parseOrigin(args []string) (originOptions, error) {
 		if a == "--" {
 			afterDashDash = true
 			continue
-		}
-		if name, val, ok := strings.Cut(a, "="); ok && strings.HasPrefix(name, "-") {
-			args = append(args[:i+1], append([]string{val}, args[i+1:]...)...)
-			a = name
 		}
 		switch a {
 		case "--json":
